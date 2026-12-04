@@ -1,0 +1,6 @@
+{
+  "name": "IronPulse",
+  "description": "Mobile-first multi-tenant Gym Management SaaS Android app with Super Admin, Gym Owner, and Member portals backed by Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

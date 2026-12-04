@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">IronPulse</string>
+    <string name="tagline">Gym Management SaaS</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_subtitle">Run members, plans, verified payments, attendance, trainers, workouts, and fee reminders from one dark-mode command center.</string>
+    <string name="auth_security_note">Self-signup creates a Gym Owner account. Member and Super Admin roles are never self-assigned and require server or admin provisioning.</string>
+    <string name="register_gym_title">Register Your Gym</string>
+    <string name="register_gym_subtitle">Your gym stays in pending status until a Super Admin approves your profile.</string>
+    <string name="status_pending_title">Approval Pending</string>
+    <string name="status_rejected_title">Application Rejected</string>
+    <string name="status_suspended_title">Gym Suspended</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_members">Members</string>
+    <string name="nav_payments">Payments</string>
+    <string name="nav_attendance">Attendance</string>
+    <string name="nav_more">More</string>
+    <string name="nav_plans">Plans</string>
+    <string name="nav_trainers">Trainers</string>
+    <string name="nav_workouts">Workouts</string>
+    <string name="nav_reminders">Reminders</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_notifications">Alerts</string>
+    <string name="nav_profile">Gym Profile</string>
+    <string name="reminders_not_active_title">Automated Reminders Are NOT Active</string>
+    <string name="reminders_not_active_desc">No deployed Cloud Functions backend or verified WhatsApp/Twilio credentials were detected for this gym. Manual sends will be recorded as skipped_unconfigured until backend secrets are deployed.</string>
+    <string name="gateway_unverified_notice">Online gateway payments stay UNVERIFIED until your server webhook verifies the HMAC signature. Never mark gateway payments paid from the client.</string>
+    <string name="cd_app_logo">IronPulse emblem</string>
+    <string name="cd_hero_banner">Dark strength training gym interior with orange lighting</string>
+    <string name="cd_workout_banner">Dark steel dumbbell and weight plate banner</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_qr_code">Member check-in QR code</string>
+</resources>

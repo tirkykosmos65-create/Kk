@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted Super Admin allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Verified admin email address." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user role and tenant binding. Self-signup is strictly limited to role 'owner'.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["super_admin", "owner", "member"] },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "gymId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["role", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Gym": {
+      "title": "Gym",
+      "description": "Tenant gym profile managed by a Gym Owner and approved by Super Admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "ownerUid": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "statusNote": { "type": "string" },
+        "remindersConfig": { "type": "object", "description": "Custom reminder templates and schedule offsets." },
+        "memberCount": { "type": "integer" },
+        "activeMemberCount": { "type": "integer" },
+        "totalConfirmedRevenue": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["name", "status", "ownerUid", "ownerName", "ownerEmail", "address", "phone", "remindersConfig", "memberCount", "activeMemberCount", "totalConfirmedRevenue", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Gym member record with plan, expiry, pending fees, and QR check-in code.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "joiningDate": { "type": "string" },
+        "planId": { "type": "string" },
+        "planName": { "type": "string" },
+        "planPrice": { "type": "number" },
+        "startDate": { "type": "string" },
+        "expiryDate": { "type": "string" },
+        "pendingFees": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "expired", "inactive"] },
+        "qrCode": { "type": "string" },
+        "assignedWorkoutId": { "type": "string" },
+        "assignedWorkoutTitle": { "type": "string" },
+        "memberAuthUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gymId", "ownerUid", "name", "phone", "address", "joiningDate", "planName", "planPrice", "startDate", "expiryDate", "pendingFees", "status", "qrCode", "createdAt", "updatedAt"]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "Custom gym membership plan with price and duration in days.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "name": { "type": "string" },
+        "cycle": { "type": "string", "enum": ["monthly", "quarterly", "half_yearly", "yearly", "custom"] },
+        "price": { "type": "number" },
+        "durationDays": { "type": "integer" },
+        "description": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gymId", "ownerUid", "name", "cycle", "price", "durationDays", "active", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment record. Cash/UPI require explicit owner receipt confirmation; gateway stays unverified until server webhook.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "memberPhone": { "type": "string" },
+        "memberAuthUid": { "type": "string" },
+        "planId": { "type": "string" },
+        "planName": { "type": "string" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["cash", "upi", "gateway"] },
+        "status": { "type": "string", "enum": ["pending_confirmation", "unverified", "paid", "failed", "refunded"] },
+        "referenceNo": { "type": "string" },
+        "receiptNo": { "type": "string" },
+        "notes": { "type": "string" },
+        "paymentDate": { "type": "string" },
+        "confirmedByUid": { "type": "string" },
+        "confirmedAt": { "type": "string", "format": "date-time" },
+        "gatewayOrderId": { "type": "string" },
+        "gatewayVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gymId", "ownerUid", "memberId", "memberName", "memberPhone", "planName", "amount", "method", "status", "receiptNo", "paymentDate", "gatewayVerified", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily member check-in record keyed by date_memberId.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "memberAuthUid": { "type": "string" },
+        "date": { "type": "string" },
+        "checkInMethod": { "type": "string", "enum": ["manual", "qr"] },
+        "checkedInAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gymId", "ownerUid", "memberId", "memberName", "date", "checkInMethod", "checkedInAt", "createdAt"]
+    },
+    "ReminderLog": {
+      "title": "ReminderLog",
+      "description": "Fee and expiry reminder delivery record with duplicate prevention key. Only Cloud Functions may mark 'sent'.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "memberPhone": { "type": "string" },
+        "expiryDate": { "type": "string" },
+        "stage": { "type": "string", "enum": ["before_7d", "before_3d", "due_day", "overdue_3d", "overdue_6d", "overdue_9d", "overdue_recurring", "expiry", "manual"] },
+        "channel": { "type": "string", "enum": ["whatsapp", "sms", "both"] },
+        "amountDue": { "type": "number" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["queued", "sent", "failed", "skipped_unconfigured"] },
+        "errorMessage": { "type": "string" },
+        "dedupeKey": { "type": "string" },
+        "triggeredBy": { "type": "string", "enum": ["scheduled", "manual"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gymId", "ownerUid", "memberId", "memberName", "memberPhone", "expiryDate", "stage", "channel", "amountDue", "message", "status", "dedupeKey", "triggeredBy", "createdAt", "updatedAt"]
+    },
+    "ReminderBackendStatus": {
+      "title": "ReminderBackendStatus",
+      "description": "Server-managed status written strictly by Cloud Functions indicating whether WhatsApp/Twilio secrets and scheduled jobs are active.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "backendDeployed": { "type": "boolean" },
+        "whatsappReady": { "type": "boolean" },
+        "twilioReady": { "type": "boolean" },
+        "webhookReady": { "type": "boolean" },
+        "lastScheduledRunAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gymId", "ownerUid", "backendDeployed", "whatsappReady", "twilioReady", "webhookReady", "updatedAt"]
+    },
+    "Trainer": {
+      "title": "Trainer",
+      "description": "Gym trainer profile including contact, salary, and shift schedule.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "specialty": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "salary": { "type": "number" },
+        "schedule": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gymId", "ownerUid", "name", "phone", "specialty", "salary", "schedule", "active", "createdAt", "updatedAt"]
+    },
+    "WorkoutPlan": {
+      "title": "WorkoutPlan",
+      "description": "Structured weekly workout plan assignable to gym members.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "title": { "type": "string" },
+        "level": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "goal": { "type": "string" },
+        "weeklySchedule": { "type": "string" },
+        "exercises": { "type": "array" },
+        "assignedMemberIds": { "type": "array" },
+        "assignedMemberAuthUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gymId", "ownerUid", "title", "level", "goal", "weeklySchedule", "exercises", "assignedMemberIds", "assignedMemberAuthUids", "createdAt", "updatedAt"]
+    },
+    "GymNotification": {
+      "title": "GymNotification",
+      "description": "Activity notifications and Super Admin announcements scoped to a gym.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "type": { "type": "string", "enum": ["new_member", "expiry", "fee_due", "payment_confirmed", "announcement"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "memberAuthUid": { "type": "string" },
+        "audience": { "type": "string", "enum": ["owner", "member", "all"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gymId", "ownerUid", "type", "title", "body", "audience", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Super Admin UID registry."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles storing role, gymId, and memberId."
+    },
+    "/gyms/{gymId}": {
+      "schema": { "$ref": "#/entities/Gym" },
+      "description": "Gym tenant profiles and reminder settings."
+    },
+    "/gyms/{gymId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Members belonging to a gym."
+    },
+    "/gyms/{gymId}/plans/{planId}": {
+      "schema": { "$ref": "#/entities/MembershipPlan" },
+      "description": "Custom membership plans belonging to a gym."
+    },
+    "/gyms/{gymId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Cash, UPI, and online gateway payment records."
+    },
+    "/gyms/{gymId}/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily check-in records."
+    },
+    "/gyms/{gymId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ReminderLog" },
+      "description": "Deduplicated reminder queue and delivery logs."
+    },
+    "/gyms/{gymId}/system/{docId}": {
+      "schema": { "$ref": "#/entities/ReminderBackendStatus" },
+      "description": "Server-only reminder backend readiness status."
+    },
+    "/gyms/{gymId}/trainers/{trainerId}": {
+      "schema": { "$ref": "#/entities/Trainer" },
+      "description": "Gym trainers and schedules."
+    },
+    "/gyms/{gymId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutPlan" },
+      "description": "Workout plans assignable to members."
+    },
+    "/gyms/{gymId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/GymNotification" },
+      "description": "In-app notifications and Super Admin announcements."
+    }
+  }
+}
